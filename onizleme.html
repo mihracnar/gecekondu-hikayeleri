@@ -57,7 +57,7 @@
   }
   // Önizleme kendi odasını kullanır: etkinlikteki gerçek duvarı etkilemez
   const oda = "?oda=onizleme-" + Math.random().toString(36).slice(2, 9);
-  const duvarSayfa = /onizleme\.html$/.test(location.pathname) ? "index.html" : "duvar.html";
+  const duvarSayfa = /onizleme(\.html)?\/?$/.test(location.pathname) ? "index.html" : "duvar.html";
   document.getElementById("duvar").src = duvarSayfa + oda;
   document.getElementById("tablet").src = "kumanda.html" + oda;
   document.getElementById("tel").src = "ekle.html" + oda;
