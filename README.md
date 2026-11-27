@@ -37,8 +37,8 @@ Tablet ekranı bilerek gri ve mekaniktir: notlar kare, fotoğraflar dikdörtgen 
 - `SUNUCU 0/2` ise mekânın ağı bu sunucuların portlarını (8884 ve 8084) engelliyordur. Tableti ve duvar bilgisayarını bir mobil hotspot'a bağlamak en hızlı çözümdür; kalıcı çözüm 443 portundan hizmet veren kendi sunucunuzdur.
 - `SUNUCU 2/2` ama yanıt yoksa duvar ile tablet farklı `?oda=` adlarıyla açılmıştır.
 - Etkinlikte duvarı ve tableti **aynı gizli oda adıyla** açın:
-  - Duvar: `https://gecekonduhikayeleri.istanbul/?oda=BIR-GIZLI-AD`
-  - Tablet: `https://gecekonduhikayeleri.istanbul/kumanda?oda=BIR-GIZLI-AD`
+  - Duvar: `https://mihracnar.github.io/gecekondu-hikayeleri/?oda=BIR-GIZLI-AD`
+  - Tablet: `https://mihracnar.github.io/gecekondu-hikayeleri/kumanda?oda=BIR-GIZLI-AD`
   Oda adını kimse bilmezse duvarı başka biri yönetemez. (`config.js` herkese açık bir dosya olduğu için oda adını oraya değil adrese yazın.)
 - Daha güvenilir bir bağlantı için ücretsiz bir HiveMQ Cloud ya da EMQX Serverless hesabı açıp `KUMANDA_BROKER`, `KUMANDA_KULLANICI`, `KUMANDA_SIFRE` alanlarını doldurabilirsiniz.
 - Tableti kiosk/tam ekran modunda açın (iPad: Rehberli Erişim; Android: ekran sabitleme).
@@ -59,9 +59,13 @@ Tablet ekranı bilerek gri ve mekaniktir: notlar kare, fotoğraflar dikdörtgen 
 
 1. Yeni bir GitHub deposuna bu klasörün içeriğini yükleyin.
 2. **Settings → Pages**: *Deploy from a branch*, `main` / `(root)`.
-3. **Custom domain**: `gecekonduhikayeleri.istanbul` (`CNAME` dosyası hazır).
-4. DNS'te kök alan için **A** kayıtları: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`.
-5. DNS yayılınca **Enforce HTTPS**'i açın.
+Site şu an **https://mihracnar.github.io/gecekondu-hikayeleri** adresinde yayında; karekod da bu adresteki forma gider.
+
+Alan adı bağlanacağı zaman:
+1. **Settings → Pages → Custom domain**: `gecekonduhikayeleri.istanbul`.
+2. DNS'te kök alan için **A** kayıtları: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`.
+3. DNS yayılınca **Enforce HTTPS**'i açın.
+4. `config.js` → `FORM_URL` değerini `https://gecekonduhikayeleri.istanbul/ekle` yapın (karekod kendiliğinden güncellenir).
 
 ## 3. Altlık
 
@@ -73,7 +77,7 @@ Tablet ekranı bilerek gri ve mekaniktir: notlar kare, fotoğraflar dikdörtgen 
 
 ## 4. Etkinlik günü kontrol listesi
 
-- Duvar bilgisayarında Chrome'u kiosk modunda açın: `chrome --kiosk "https://gecekonduhikayeleri.istanbul/?oda=…"`. Fare imleci duvarda gizlidir.
+- Duvar bilgisayarında Chrome'u kiosk modunda açın: `chrome --kiosk "https://mihracnar.github.io/gecekondu-hikayeleri/?oda=…"`. Fare imleci duvarda gizlidir.
 - Karekodu ekranın yanına **büyük basılı** olarak da koyun.
 - Ziyaretçiler için Wi-Fi; fotoğraf telefonda ~1600 px'e küçültülüp gönderilir.
 - Bir gün önce: telefondan deneme gönderisi → tablodan onay → duvarda görün → tabletle gezin → sil.

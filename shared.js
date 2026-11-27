@@ -1,7 +1,7 @@
 /* Gecekondu Hikâyeleri — duvar, tablet kumandası ve formun ortak kodu */
 (function () {
   const C = Object.assign({
-    API_URL: "", FORM_URL: "https://gecekonduhikayeleri.istanbul/ekle", BASEMAP: "auto",
+    API_URL: "", FORM_URL: "https://mihracnar.github.io/gecekondu-hikayeleri/ekle", BASEMAP: "auto",
     POLL_SEC: 15, DUVAR_ORANI: 16 / 9, ETKINLIK: "",
     KUMANDA_BROKER: "", KUMANDA_ODA: "gecekondu-hikayeleri", KUMANDA_KULLANICI: "", KUMANDA_SIFRE: "", KUMANDA_BEKLEME: 45
   }, window.GH_CONFIG || {});

@@ -7,7 +7,8 @@ window.GH_CONFIG = {
   API_URL: "",
 
   // Karekodun açacağı form adresi
-  FORM_URL: "https://gecekonduhikayeleri.istanbul/ekle",
+  // Şimdilik GitHub Pages adresi; alan adı bağlanınca "https://gecekonduhikayeleri.istanbul/ekle" yapın
+  FORM_URL: "https://mihracnar.github.io/gecekondu-hikayeleri/ekle",
 
   // Altlık:
   //  "auto"                 OpenFreeMap (etiketli), ulaşılamazsa sade kıyı haritası
@@ -31,7 +32,8 @@ window.GH_CONFIG = {
   },
 
   // Tablet kumandası — duvar ile tablet arasında görüntü eşlemesi (MQTT, WebSocket)
-  // Etkinlikte duvarı  …/?oda=GIZLI-BIR-AD  , tableti  …/kumanda?oda=GIZLI-BIR-AD  ile açın.
+  // Etkinlikte duvarı  https://mihracnar.github.io/gecekondu-hikayeleri/?oda=GIZLI-BIR-AD  ,
+  // tableti  https://mihracnar.github.io/gecekondu-hikayeleri/kumanda?oda=GIZLI-BIR-AD  ile açın.
   // Birden fazla sunucu yazılırsa duvar ve tablet hepsine birden bağlanır; biri çalışmasa da diğeri taşır.
   KUMANDA_BROKER: ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"],
   KUMANDA_ODA: "gecekondu-hikayeleri-r7k2q9",
