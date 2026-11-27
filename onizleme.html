@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gecekondu Hikâyeleri · önizleme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1f1915; color: #f5eddc; font-family: Rubik, system-ui, sans-serif; overflow: hidden; }
+  .izgara { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; gap: 14px 22px; height: 100%; padding: 16px 22px 18px; }
+  header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 1rem; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 900; }
+  header h1 em { font: 700 1.35em Caveat, cursive; color: #f08a6f; font-style: normal; }
+  header p { margin: 0; font-size: 13px; opacity: .7; }
+  .kutu { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .kutu b { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .65; font-weight: 700; }
+  .yan { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .ekran { position: relative; overflow: hidden; background: #000; }
+  .ekran iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
+  .duvar { box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 24px 60px rgba(0,0,0,.6); }
+  .tablet { border: 10px solid #111; border-radius: 22px; }
+  .telefon { border: 9px solid #111; border-radius: 30px; }
+  .yanyana { display: flex; gap: 16px; align-items: flex-start; }
+</style>
+</head>
+<body>
+<div class="izgara">
+  <header><h1>Gecekondu <em>Hikâyeleri</em> · önizleme</h1><p>Duvar (yansıtma, etkileşimsiz) · stanttaki tablet kumandası · ziyaretçinin telefonundaki form. Tabletle gezinmeyi ya da telefondan hikâye eklemeyi deneyin.</p></header>
+  <div class="kutu"><b>Duvar — yansıtılan yüzey</b><div class="ekran duvar" id="duvarKutu"><iframe id="duvar" title="Duvar"></iframe></div></div>
+  <div class="yan">
+    <div class="kutu"><b>Stant — tablet kumandası</b><div class="ekran tablet" id="tabletKutu"><iframe id="tablet" title="Kumanda"></iframe></div></div>
+    <div class="kutu"><b>Ziyaretçi — telefon</b><div class="ekran telefon" id="telKutu"><iframe id="tel" title="Form"></iframe></div></div>
+  </div>
+</div>
+<script>
+  // Sanal ekran boyutları: içerik gerçek boyutunda çizilir, burada ölçeklenir
+  const EKRAN = { duvar: [1920, 1080], tablet: [1180, 820], tel: [390, 800] };
+  function yerlestir() {
+    const H = innerHeight - 90;
+    const yanGen = Math.min(innerWidth * 0.3, 470);
+    const duvarGen = innerWidth - 22 * 2 - 22 - yanGen;
+    const dk = Math.min(duvarGen / EKRAN.duvar[0], H / EKRAN.duvar[1]);
+    kur("duvar", "duvarKutu", dk);
+    const tk = (yanGen - 20) / EKRAN.tablet[0];
+    kur("tablet", "tabletKutu", tk);
+    const kalan = H - EKRAN.tablet[1] * tk - 60;
+    kur("tel", "telKutu", Math.max(0.3, Math.min(kalan / EKRAN.tel[1], (yanGen - 18) / EKRAN.tel[0])));
+  }
+  function kur(id, kutu, k) {
+    const [w, h] = EKRAN[id], f = document.getElementById(id), b = document.getElementById(kutu);
+    f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = `scale(${k})`;
+    b.style.width = w * k + (id === "duvar" ? 0 : id === "tablet" ? 20 : 18) + "px";
+    b.style.height = h * k + (id === "duvar" ? 0 : id === "tablet" ? 20 : 18) + "px";
+  }
+  // Önizleme kendi odasını kullanır: etkinlikteki gerçek duvarı etkilemez
+  const oda = "?oda=onizleme-" + Math.random().toString(36).slice(2, 9);
+  const duvarSayfa = /onizleme\.html$/.test(location.pathname) ? "index.html" : "duvar.html";
+  document.getElementById("duvar").src = duvarSayfa + oda;
+  document.getElementById("tablet").src = "kumanda.html" + oda;
+  document.getElementById("tel").src = "ekle.html" + oda;
+  yerlestir(); addEventListener("resize", yerlestir);
+  // Çerçeveler arası mesajları ilet (gerçek kurulumda bu işi MQTT görür)
+  addEventListener("message", (e) => {
+    if (!e.data || e.data.type !== "gh-kanal") return;
+    document.querySelectorAll("iframe").forEach((f) => { if (f.contentWindow !== e.source) f.contentWindow.postMessage(e.data, "*"); });
+  });
+</script>
+</body>
+</html>

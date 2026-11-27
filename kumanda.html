@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Duvar kumandası · Gecekondu Hikâyeleri</title>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>
+  :root {
+    --govde: #cbccca; --panel: #e9e9e7; --ekran: #f1f1ef; --cizgi: #a3a6a8; --koyu: #2b2e30; --orta: #5d6164; --acik: #8a8e91;
+    --mono: "IBM Plex Mono", ui-monospace, monospace; --sans: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: clamp(11px, 1.1vmin, 15px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--govde); color: var(--koyu); font-family: var(--sans); touch-action: none; overscroll-behavior: none; }
+  .cihaz { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: .7rem; padding: .8rem; }
+  .cihaz.alt-duzen { flex-direction: column; }
+
+  .cerceve { position: relative; flex: none; width: var(--w); height: var(--h); background: var(--ekran); border: 2px solid var(--koyu); border-radius: .3rem; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  #map { position: absolute; inset: 0; }
+  .etiket-ust { position: absolute; z-index: 2; top: .5rem; left: .55rem; font: 600 .7rem var(--mono); letter-spacing: .12em; background: rgba(241,241,239,.92); padding: .15rem .4rem; border: 1px solid var(--cizgi); pointer-events: none; }
+  .nisangah { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+  .nisangah::before, .nisangah::after { content: ""; position: absolute; background: rgba(43,46,48,.5); }
+  .nisangah::before { left: 50%; top: calc(50% - 1rem); width: 1px; height: 2rem; }
+  .nisangah::after { top: 50%; left: calc(50% - 1rem); height: 1px; width: 2rem; }
+
+  /* Tek parça konsol: altta yatay şerit ya da yanda dikey ray */
+  .konsol { flex: none; display: flex; background: var(--panel); border: 1px solid var(--cizgi); border-radius: .3rem; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 4px 12px rgba(0,0,0,.1); overflow: hidden; }
+  .alt-duzen .konsol { width: var(--w); height: var(--kh); flex-direction: row; }
+  .yan-duzen .konsol { width: var(--kw); height: var(--h); flex-direction: column; }
+  .bolum { padding: .55rem .7rem; display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+  .alt-duzen .bolum + .bolum { border-left: 1px solid var(--cizgi); }
+  .yan-duzen .bolum + .bolum { border-top: 1px solid var(--cizgi); }
+  .bolum.esnek { flex: 1; }
+  h1 { margin: 0; font: 600 1rem var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+  .ipucu { font: 400 .78rem var(--sans); color: var(--orta); line-height: 1.35; }
+  .durum { display: flex; align-items: center; gap: .45rem; font: 500 .75rem var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+  .led { flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: #8f8f8f; box-shadow: 0 0 0 2px rgba(0,0,0,.12) inset; }
+  .durum.bagli .led { background: #3fae5b; box-shadow: 0 0 6px #3fae5b; }
+  .durum.yok .led { background: #d1452f; box-shadow: 0 0 6px #d1452f; animation: yanip .9s steps(2) infinite; }
+  @keyframes yanip { 50% { opacity: .25; } }
+  .geri-sayim { font: 500 .72rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--orta); }
+  .bar { height: .4rem; border: 1px solid var(--koyu); border-radius: .15rem; overflow: hidden; background: var(--ekran); }
+  .bar i { display: block; height: 100%; width: 0; background: var(--orta); transition: width .3s linear; }
+  #mini { flex: 1; min-height: 6rem; border: 1px solid var(--koyu); border-radius: .15rem; background: #c4c8ca; }
+  .alt-duzen .bolum.harita { width: calc(var(--kh) * 1.45); padding: .45rem; }
+  .yan-duzen .bolum.harita { flex: none; height: calc(var(--kw) * .8); padding: .45rem; }
+  .yan-duzen .bolum.esnek { flex: none; }
+  .yan-duzen .bolum:last-child { flex: 1; }
+  .okuma { display: grid; grid-template-columns: auto 1fr; gap: .2rem .6rem; font: 500 .82rem var(--mono); margin: 0; }
+  .okuma dt { color: var(--acik); letter-spacing: .08em; font-size: .68rem; padding-top: .12rem; }
+  .okuma dd { margin: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tus { font: 600 .82rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--koyu); background: linear-gradient(#f5f5f3, #dcdcda);
+    border: 1px solid #8d9092; border-radius: .3rem; padding: .55rem .5rem; box-shadow: 0 2px 0 #8d9092; cursor: pointer; white-space: nowrap; }
+  .tus:active { transform: translateY(2px); box-shadow: none; }
+  .lejant { display: grid; grid-template-columns: auto 1fr; gap: .25rem .45rem; align-items: center; font: 400 .72rem var(--sans); color: var(--orta); }
+  .lejant i { display: block; border: 1.5px solid var(--koyu); }
+  .lejant .kare { width: .8rem; height: .8rem; background: #b9bcbe; }
+  .lejant .dik { width: 1.1rem; height: .8rem; background: #7e8285; }
+  .lejant .tar { width: 1.1rem; height: .8rem; border-style: dashed; background: repeating-linear-gradient(var(--a), #55595c 0 1.5px, transparent 1.5px 4px); }
+  .maplibregl-ctrl-attrib { font-size: 9px; }
+</style>
+</head>
+<body>
+<div class="cihaz alt-duzen" id="cihaz">
+  <div class="cerceve">
+    <div id="map"></div>
+    <span class="etiket-ust">DUVARDA GÖRÜNEN ALAN</span>
+    <span class="nisangah"></span>
+  </div>
+  <div class="konsol">
+    <section class="bolum esnek">
+      <h1>Duvar kumandası</h1>
+      <div class="ipucu">Sürükle, iki parmakla yakınlaştır, bir işarete dokun. Bu ekranda ne görünüyorsa duvarda o görünür.</div>
+      <div class="durum" id="durum"><span class="led"></span><span id="durumYazi">Duvar aranıyor…</span></div>
+      <div class="geri-sayim" id="gsYazi">Otomatik tur</div>
+      <div class="bar"><i id="gsBar"></i></div>
+    </section>
+    <section class="bolum harita"><div id="mini"></div></section>
+    <section class="bolum">
+      <dl class="okuma">
+        <dt>MAHALLE</dt><dd id="oMahalle">—</dd>
+        <dt>YAKINLIK</dt><dd id="oZoom">—</dd>
+        <dt>KAYIT</dt><dd id="oKayit">—</dd>
+      </dl>
+      <button class="tus" id="tGenel" type="button">⌂ Tüm İstanbul</button>
+      <button class="tus" id="tBirak" type="button">↻ Tura bırak</button>
+    </section>
+    <section class="bolum">
+      <div class="lejant">
+        <i class="kare"></i><span>Not</span>
+        <i class="dik"></i><span>Fotoğraf</span>
+        <i class="tar" style="--a:45deg"></i><span>Gecekondu</span>
+        <i class="tar" style="--a:-45deg"></i><span>Planlı konut</span>
+        <i class="tar" style="--a:0deg"></i><span>Köy dokusu</span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="lib/maplibre-gl.js"></script>
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script>
+(async function () {
+  const { C, GRI, $ } = GH;
+  const GENEL = [[28.80, 40.89], [29.23, 41.225]];
+  const MINI = [[28.72, 40.86], [29.30, 41.24]];
+
+  // Harita duvarla aynı en/boy oranında; konsol ekran biçimine göre altta ya da yanda
+  function boyutla() {
+    const r = C.DUVAR_ORANI, rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const W = innerWidth - 1.6 * rem, H = innerHeight - 1.6 * rem, gap = 0.7 * rem;
+    const kh = 10.5 * rem, kw = 15 * rem;
+    const altW = Math.min(W, (H - kh - gap) * r), yanW = Math.min(W - kw - gap, H * r);
+    const alt = altW >= yanW;
+    const w = alt ? altW : yanW;
+    $("#cihaz").className = "cihaz " + (alt ? "alt-duzen" : "yan-duzen");
+    const st = document.documentElement.style;
+    st.setProperty("--w", w + "px"); st.setProperty("--h", w / r + "px");
+    st.setProperty("--kh", kh + "px"); st.setProperty("--kw", kw + "px");
+  }
+  boyutla();
+
+  const regions = await GH.loadRegions();
+  const [anaStil, miniStil] = await Promise.all([GH.mapStyle({ gri: true }), GH.mapStyle({ gri: true, sema: true })]);
+  const map = new maplibregl.Map({ container: "map", style: anaStil, bounds: GENEL, minZoom: 8.5, maxZoom: 19,
+    dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: { compact: true } });
+  map.touchZoomRotate.disableRotation();
+  window._ghK = map;
+  const mini = new maplibregl.Map({ container: "mini", style: miniStil, bounds: MINI, interactive: false, attributionControl: false });
+  addEventListener("resize", () => { boyutla(); map.resize(); mini.resize(); mini.fitBounds(MINI, { duration: 0 }); });
+
+  // Not = kare, fotoğraf = dikdörtgen (gri, döndürülmemiş)
+  function ikon(foto) {
+    const pr = 2, W = foto ? 30 : 22, H = 22, cv = document.createElement("canvas");
+    cv.width = W * pr; cv.height = H * pr;
+    const g = cv.getContext("2d"); g.scale(pr, pr);
+    g.fillStyle = foto ? "#7e8285" : "#b9bcbe"; g.strokeStyle = "#2b2e30"; g.lineWidth = 1.6;
+    g.fillRect(1, 1, W - 2, H - 2); g.strokeRect(1, 1, W - 2, H - 2);
+    if (foto) {
+      g.fillStyle = "#e6e6e4";
+      g.beginPath(); g.moveTo(5, H - 5); g.lineTo(12, 9); g.lineTo(17, 15); g.lineTo(20, 12); g.lineTo(W - 5, H - 5); g.closePath(); g.fill();
+      g.beginPath(); g.arc(W - 8, 7, 2.4, 0, Math.PI * 2); g.fill();
+    } else {
+      g.strokeStyle = "#4a4e51"; g.lineWidth = 1.4;
+      [7, 11, 15].forEach((y, i) => { g.beginPath(); g.moveTo(5, y); g.lineTo(i === 2 ? 12 : W - 5, y); g.stroke(); });
+    }
+    return { width: W * pr, height: H * pr, data: g.getImageData(0, 0, W * pr, H * pr).data };
+  }
+  const bos = { type: "FeatureCollection", features: [] };
+  let stories = [], konumlar = {}, duvarAktif = null;
+
+  map.on("load", async () => {
+    GH.addRegionLayers(map, regions, { gri: true, taramaOpak: 0.75 });
+    map.addImage("ikon-not", ikon(false), { pixelRatio: 2 });
+    map.addImage("ikon-foto", ikon(true), { pixelRatio: 2 });
+    map.addSource("noktalar", { type: "geojson", data: bos });
+    map.addLayer({ id: "aktif", type: "circle", source: "noktalar", filter: ["==", ["get", "id"], ""],
+      paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 14, 17, 34], "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#2b2e30", "circle-stroke-width": 2.5 } });
+    map.addLayer({ id: "nokta", type: "symbol", source: "noktalar", layout: {
+      "icon-image": ["case", ["get", "foto"], "ikon-foto", "ikon-not"], "icon-allow-overlap": true, "icon-ignore-placement": true,
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.55, 13, 0.85, 17, 1.5] } });
+    await veriYukle();
+    setInterval(veriYukle, C.POLL_SEC * 1000);
+    kKumanda.gonder({ t: "merhaba" });
+    okumalar();
+  });
+  mini.on("load", () => {
+    mini.resize(); mini.fitBounds(MINI, { duration: 0 });
+    mini.addSource("bolgeler", { type: "geojson", data: regions });
+    mini.addLayer({ id: "b", type: "fill", source: "bolgeler", paint: { "fill-color": "#55595c", "fill-opacity": 0.55 } });
+    mini.addSource("noktalar", { type: "geojson", data: bos });
+    mini.addLayer({ id: "n", type: "circle", source: "noktalar", paint: { "circle-radius": 1.6, "circle-color": "#2b2e30" } });
+    mini.addSource("cerceve", { type: "geojson", data: bos });
+    mini.addLayer({ id: "cf", type: "fill", source: "cerceve", paint: { "fill-color": "#2b2e30", "fill-opacity": 0.12 } });
+    mini.addLayer({ id: "cl", type: "line", source: "cerceve", paint: { "line-color": "#2b2e30", "line-width": 2 } });
+    mini.addSource("merkez", { type: "geojson", data: bos });
+    mini.addLayer({ id: "mz", type: "circle", source: "merkez", paint: { "circle-radius": 3.5, "circle-color": "#2b2e30", "circle-stroke-color": "#f1f1ef", "circle-stroke-width": 1.5 } });
+    miniCerceve();
+  });
+
+  async function veriYukle() {
+    try { stories = await GH.fetchStories(); } catch (e) { return; }
+    noktalariCiz();
+  }
+  GH.listen((s) => { if (!stories.find((x) => x.id === s.id)) { stories.push(s); noktalariCiz(); } });
+  function noktalariCiz() {
+    konumlar = GH.yerlesim(stories, regions);
+    const fc = { type: "FeatureCollection", features: stories.filter((s) => konumlar[s.id]).map((s) => ({ type: "Feature", properties: { id: s.id, foto: !!s.foto }, geometry: { type: "Point", coordinates: konumlar[s.id].ll } })) };
+    map.getSource("noktalar") && map.getSource("noktalar").setData(fc);
+    mini.getSource("noktalar") && mini.getSource("noktalar").setData(fc);
+    $("#oKayit").textContent = `${stories.length} kayıt · ${stories.filter((s) => s.foto).length} foto`;
+  }
+
+  /* ---------- Mini harita: ana ekranın İstanbul'daki yeri ---------- */
+  function miniCerceve() {
+    if (!mini.getSource("cerceve")) return;
+    const b = map.getBounds(), c = map.getCenter();
+    const poly = [[b.getWest(), b.getSouth()], [b.getEast(), b.getSouth()], [b.getEast(), b.getNorth()], [b.getWest(), b.getNorth()], [b.getWest(), b.getSouth()]];
+    mini.getSource("cerceve").setData({ type: "Feature", geometry: { type: "Polygon", coordinates: [poly] } });
+    mini.getSource("merkez").setData({ type: "Feature", geometry: { type: "Point", coordinates: [c.lng, c.lat] } });
+  }
+  mini.getCanvasContainer().addEventListener("pointerup", (e) => {
+    const r = mini.getCanvas().getBoundingClientRect();
+    const ll = mini.unproject([e.clientX - r.left, e.clientY - r.top]);
+    dokunma = performance.now();
+    map.flyTo({ center: ll, zoom: Math.max(map.getZoom(), 13.5), duration: 1400 });
+  });
+
+  /* ---------- Okumalar ---------- */
+  let duvarBolge = null;
+  function okumalar() {
+    const c = map.getCenter(), z = map.getZoom();
+    $("#oZoom").textContent = "▮".repeat(Math.max(1, Math.min(10, Math.round((z - 8.5) / 1.05)))).padEnd(10, "▯");
+    const f = duvarBolge && regions.byId[duvarBolge];
+    $("#oMahalle").textContent = f ? f.properties.etiket.toLocaleUpperCase("tr") : "—";
+    miniCerceve();
+  }
+  map.on("move", okumalar);
+
+  /* ---------- Eşleme ---------- */
+  const kKumanda = GH.kanal("kumanda"), kDuvar = GH.kanal("duvar");
+  let dokunma = 0, sonGonderim = 0, sonPong = 0, gecikme = null, uyguluyor = false, duvarMod = null;
+  const w = () => map.getContainer().clientWidth;
+  function gorusGonder() {
+    const c = map.getCenter();
+    kKumanda.gonder({ t: "gorus", c: [c.lng, c.lat], zn: GH.znOf(map.getZoom(), w()) });
+  }
+  map.on("move", (e) => {
+    if (uyguluyor) return;
+    if (e.originalEvent || performance.now() - dokunma < 1500) {
+      dokunma = performance.now();
+      if (dokunma - sonGonderim > 50) { sonGonderim = dokunma; gorusGonder(); }
+    }
+  });
+  map.on("moveend", () => { if (!uyguluyor && performance.now() - dokunma < 1500) gorusGonder(); });
+  ["touchstart", "pointerdown", "wheel"].forEach((ev) => map.getCanvasContainer().addEventListener(ev, () => (dokunma = performance.now()), { passive: true }));
+
+  kDuvar.dinle((d) => {
+    if (d.t === "durum") {
+      sonPong = Math.max(sonPong, Date.now() - 1);
+      duvarMod = d.mod; duvarBolge = d.bolge || null;
+      if (d.aktif !== duvarAktif) { duvarAktif = d.aktif || null; map.getLayer("aktif") && map.setFilter("aktif", ["==", ["get", "id"], duvarAktif || ""]); }
+      if (performance.now() - dokunma > 1800) {
+        uyguluyor = true;
+        map.jumpTo({ center: d.c, zoom: GH.zOf(d.zn, w()) });
+        uyguluyor = false;
+      }
+      okumalar();
+    }
+    if (d.t === "pong" && d.kim === BENIM) { sonPong = Date.now(); gecikme = Math.round(performance.now() - d.ts); }
+    if (d.t === "veri") veriYukle();
+  });
+  // Bağlantı kontrolü: her 2,5 sn'de duvara "ping", gelen "pong" ile gecikme ölçülür
+  const BENIM = Math.random().toString(36).slice(2);
+  setInterval(() => kKumanda.gonder({ t: "ping", ts: performance.now(), kim: BENIM }), 2500);
+  setInterval(() => {
+    const el = $("#durum"), ok = Date.now() - sonPong < 7000;
+    el.className = "durum " + (ok ? "bagli" : "yok");
+    const sunucu = GH.BROKERLAR.length ? ` · SUNUCU ${GH.baglantiSayisi()}/${GH.BROKERLAR.length}` : "";
+    $("#durumYazi").textContent = ok ? `Duvara bağlı${gecikme != null ? " · " + gecikme + " ms" : ""}${sunucu}` : `Duvar yanıt vermiyor${sunucu}`;
+    // Geri sayım: dokunulmadıkça duvar tura döner
+    const kalan = Math.max(0, C.KUMANDA_BEKLEME - (performance.now() - dokunma) / 1000);
+    if (duvarMod === "kumanda" && kalan > 0) {
+      $("#gsYazi").textContent = `Kontrol sende · tura ${Math.ceil(kalan)} sn`;
+      $("#gsBar").style.width = (kalan / C.KUMANDA_BEKLEME) * 100 + "%";
+    } else {
+      $("#gsYazi").textContent = "Otomatik tur · dokun, kontrol sende";
+      $("#gsBar").style.width = "0%";
+    }
+  }, 500);
+
+  map.on("click", "nokta", (e) => { kKumanda.gonder({ t: "odak", id: e.features[0].properties.id }); dokunma = 0; });
+  $("#tGenel").onclick = () => { dokunma = performance.now(); map.fitBounds(GENEL, { duration: 1200 }); };
+  $("#tBirak").onclick = () => { kKumanda.gonder({ t: "birak" }); dokunma = 0; };
+})();
+</script>
+</body>
+</html>

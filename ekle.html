@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Hikâyeni iğnele · Gecekondu Hikâyeleri</title>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+  :root { --kagit: #f5eddc; --kiremit: #c8553d; --turkuaz: #2f9aa8; --asma: #6a994e; --gunes: #f2b134; --murekkep: #3a2e26; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--kagit); color: var(--murekkep); font: 16px/1.4 Rubik, system-ui, sans-serif; }
+  body { background-image: radial-gradient(rgba(58,46,38,.07) 1px, transparent 1.4px); background-size: 14px 14px; }
+  .el { font-family: Caveat, cursive; }
+  header { padding: 1.4rem 1.2rem .6rem; display: flex; align-items: center; gap: .8rem; }
+  header svg { width: 54px; flex: none; }
+  header h1 { margin: 0; font-weight: 900; font-size: 1.55rem; line-height: 1; letter-spacing: -.02em; }
+  header h1 em { display: block; font: 700 2.1rem/0.9 Caveat, cursive; color: var(--kiremit); }
+  .giris { margin: 0 1.2rem 1rem; font-size: .98rem; }
+  body.gomulu header { padding-top: 2.2rem; }
+  form { padding: 0 .9rem 2rem; }
+  .adim { position: relative; background: #fffdf7; margin: 1.3rem 0; padding: 1.4rem 1.05rem 1.1rem; box-shadow: 0 10px 22px -14px rgba(60,35,10,.55); }
+  .adim:nth-of-type(odd) { transform: rotate(-.6deg); } .adim:nth-of-type(even) { transform: rotate(.5deg); }
+  .adim h2 { margin: 0 0 .8rem; font-size: 1.12rem; display: flex; align-items: center; gap: .55rem; }
+  .adim h2 .no { width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-content: center; background: var(--kiremit); color: #fff; font-size: 1rem; flex: none; }
+  .adim h2 small { font-weight: 400; color: #8a7a6a; font-size: .82rem; }
+  .bant { position: absolute; top: -.7rem; left: 50%; width: 5.5rem; height: 1.3rem; background: rgba(242,177,52,.6); transform: translateX(-50%) rotate(-3deg); }
+  input[type=search], input[type=text], textarea { width: 100%; font: inherit; color: inherit; background: #fff; border: 2px solid #e2d6bf; border-radius: .6rem; padding: .7rem .8rem; outline: none; }
+  input:focus, textarea:focus { border-color: var(--turkuaz); }
+  textarea { resize: vertical; min-height: 7.5rem; font: 700 1.35rem/1.25 Caveat, cursive; background: #fffbe0;
+    background-image: repeating-linear-gradient(transparent 0 1.68rem, rgba(58,46,38,.1) 1.68rem calc(1.68rem + 1px)); }
+  .grup { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: #8a7a6a; margin: .9rem 0 .4rem; display: flex; align-items: center; gap: .4rem; }
+  .grup i { width: .8rem; height: .8rem; border-radius: 2px; background: var(--c); }
+  .cipler { display: flex; flex-wrap: wrap; gap: .45rem; max-height: 15.5rem; overflow: auto; padding: .1rem; }
+  .cip { border: 2px solid var(--c, #e2d6bf); background: #fff; border-radius: 2rem; padding: .42rem .8rem; font: 500 .92rem Rubik, sans-serif; color: inherit; cursor: pointer; }
+  .cip small { color: #8a7a6a; font-weight: 400; }
+  .cip.secili { background: var(--c, var(--murekkep)); color: #fff; border-color: var(--c, var(--murekkep)); }
+  .cip.secili small { color: rgba(255,255,255,.8); }
+  .cip.diger { --c: var(--murekkep); border-style: dashed; }
+  .secim { margin-top: .7rem; font-size: .9rem; color: var(--turkuaz); font-weight: 700; min-height: 1.2rem; }
+  #mini { height: 15rem; border-radius: .6rem; overflow: hidden; border: 2px solid #e2d6bf; }
+  .satir { display: flex; gap: .5rem; margin-top: .6rem; flex-wrap: wrap; }
+  .btn { border: 0; border-radius: 2rem; padding: .6rem 1rem; font: 600 .92rem Rubik, sans-serif; background: var(--kagit); color: inherit; cursor: pointer; }
+  .ipucu { font-size: .85rem; color: #7d6b5a; margin: .55rem 0 0; }
+  .sayac { text-align: right; font-size: .78rem; color: #8a7a6a; margin-top: .25rem; }
+  .foto-sec { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .8rem; padding: 1rem; border: 2.5px dashed var(--turkuaz); border-radius: .7rem; color: var(--turkuaz); font-weight: 700; cursor: pointer; background: #f3fbfc; }
+  .foto-sec input { display: none; }
+  #onizleme { position: relative; margin: 1rem auto .2rem; width: 78%; background: #fff; padding: .6rem .6rem 1.6rem; box-shadow: 0 10px 18px -10px rgba(0,0,0,.5); transform: rotate(-2deg); }
+  #onizleme[hidden] { display: none; }
+  #onizleme img { width: 100%; display: block; }
+  #onizleme button { position: absolute; top: -.8rem; right: -.8rem; width: 2rem; height: 2rem; border-radius: 50%; border: 0; background: var(--kiremit); color: #fff; font-size: 1.2rem; cursor: pointer; }
+  h3 { font-size: .95rem; margin: 1.1rem 0 .5rem; }
+  .onay { display: flex; gap: .6rem; align-items: flex-start; font-size: .86rem; line-height: 1.4; }
+  .onay input { width: 1.3rem; height: 1.3rem; margin-top: .1rem; accent-color: var(--kiremit); flex: none; }
+  .gizli-alan { position: absolute; left: -9999px; }
+  .gonder { display: block; width: 100%; margin-top: 1.1rem; border: 0; border-radius: .8rem; padding: 1rem; font: 900 1.25rem Rubik, sans-serif; color: #fff; background: var(--kiremit); cursor: pointer; box-shadow: 0 6px 0 #9a3f2c; }
+  .gonder:active { transform: translateY(3px); box-shadow: 0 3px 0 #9a3f2c; }
+  .gonder:disabled { opacity: .6; }
+  .hata { color: #b23a26; font-weight: 700; font-size: .92rem; margin-top: .8rem; min-height: 1rem; }
+  .kvkk { font-size: .74rem; color: #8a7a6a; margin: .9rem .2rem 0; }
+  #basari { position: fixed; inset: 0; z-index: 50; background: var(--kagit); display: grid; place-content: center; text-align: center; padding: 2rem; }
+  #basari[hidden] { display: none; }
+  .bnot { position: relative; margin: 0 auto 1.6rem; width: 11rem; height: 10rem; background: #fff3a8; transform: rotate(-4deg); box-shadow: 0 12px 20px -10px rgba(0,0,0,.45);
+    display: grid; place-content: center; font: 700 1.7rem/1 Caveat, cursive; padding: 1rem; animation: notGel .5s both; }
+  .bnot::before { content: ""; position: absolute; top: -12px; left: 50%; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #fff 0 14%, #d64535 40%, #7a1e14 100%); box-shadow: 2px 5px 4px rgba(0,0,0,.35); animation: raptiye .7s .45s both cubic-bezier(.3,1.6,.5,1); }
+  @keyframes notGel { from { transform: translateY(40px) rotate(8deg); opacity: 0; } }
+  @keyframes raptiye { from { transform: translateY(-160px) scale(2.2); opacity: 0; } }
+  #basari h2 { font: 700 2.6rem Caveat, cursive; color: var(--kiremit); margin: 0; }
+  #basari p { max-width: 20rem; margin: .4rem auto 1.4rem; }
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 80 70" aria-hidden="true">
+    <path d="M14 34v30h52V34" fill="#fffdf7" stroke="#3a2e26" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M8 35 40 10l32 25-4 3-28-21-28 21z" fill="#c8553d" stroke="#3a2e26" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="22" y="42" width="13" height="22" fill="#2f9aa8" stroke="#3a2e26" stroke-width="2"/>
+    <rect x="44" y="42" width="14" height="11" fill="#a8d8e3" stroke="#3a2e26" stroke-width="2"/>
+  </svg>
+  <h1>Gecekondu <em>Hikâyeleri</em></h1>
+</header>
+<p class="giris">Bir anı, bir fotoğraf, bir not… Mahalleni seç, panoya iğnele; birkaç saniye içinde duvardaki haritada belirsin.</p>
+
+<form id="f" novalidate>
+  <section class="adim">
+    <span class="bant"></span>
+    <h2><span class="no">1</span> Hangi mahalle?</h2>
+    <input type="search" id="ara" placeholder="Mahalle ya da ilçe ara…" autocomplete="off">
+    <div id="liste"></div>
+    <input type="text" id="digerAd" placeholder="Mahallenin adı (ör. Kuştepe, Şişli)" maxlength="80" hidden style="margin-top:.7rem">
+    <div class="secim" id="secim"></div>
+  </section>
+
+  <section class="adim">
+    <span class="bant"></span>
+    <h2><span class="no">2</span> Tam yeri neresi? <small id="konumNot">isteğe bağlı</small></h2>
+    <div id="mini"></div>
+    <div class="satir">
+      <button type="button" class="btn" id="btnKonum">📍 Konumumu kullan</button>
+      <button type="button" class="btn" id="btnTemizle" hidden>Temizle</button>
+    </div>
+    <p class="ipucu" id="konumIpucu">Haritaya dokunup iğneyi koy. Boş bırakırsan notun mahallenin içine iğnelenir.</p>
+  </section>
+
+  <section class="adim">
+    <span class="bant"></span>
+    <h2><span class="no">3</span> Hikâyen ya da fotoğrafın</h2>
+    <textarea id="hikaye" maxlength="600" placeholder="Babamın yaptığı iki odalı ev… Çeşme başındaki kuyruk… Bahçedeki asma…"></textarea>
+    <div class="sayac"><span id="sayac">0</span>/600</div>
+    <label class="foto-sec"><input type="file" id="foto" accept="image/*"><span>📷 Fotoğraf ekle</span></label>
+    <div id="onizleme" hidden><img alt="Seçilen fotoğraf"><button type="button" id="fotoSil" aria-label="Fotoğrafı kaldır">×</button></div>
+    <h3>Hangi yıllar?</h3>
+    <div class="cipler" id="donemler"></div>
+    <h3>Adın ya da rumuzun <small style="font-weight:400;color:#8a7a6a">isteğe bağlı</small></h3>
+    <input type="text" id="isim" maxlength="60" placeholder="ör. Ayşe, Gazi'den" autocomplete="given-name">
+  </section>
+
+  <section class="adim">
+    <span class="bant"></span>
+    <label class="onay"><input type="checkbox" id="izin">
+      <span>Paylaştığım metin ve fotoğrafın sempozyum ekranında ve <b>gecekonduhikayeleri.istanbul</b> sitesinde yayımlanmasına izin veriyorum. Fotoğraf bana ait ya da paylaşma iznim var; fotoğraftaki kişiler bundan haberdar.</span></label>
+    <input type="text" id="site" class="gizli-alan" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="gonder" id="gonder" type="submit">📌 Panoya iğnele</button>
+    <div class="hata" id="hata" role="alert"></div>
+    <p class="kvkk">Kişisel veri istemiyoruz; adın yerine rumuz yazabilirsin. Gönderiler yayımlanmadan önce kontrol edilebilir.</p>
+  </section>
+</form>
+
+<div id="basari" hidden>
+  <div class="bnot" id="bnot">Teşekkürler!</div>
+  <h2 id="bBaslik">İğnelendi!</h2>
+  <p id="bMetin">Duvardaki haritaya bak 👀</p>
+  <button class="btn" id="birDaha" type="button" style="background:#fff">Bir hikâye daha ekle</button>
+</div>
+
+<script src="lib/maplibre-gl.js"></script>
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script>
+(async function () {
+  const { TUR, $, esc } = GH;
+  const gomulu = /gomulu=1/.test(location.search);
+  if (gomulu) document.body.classList.add("gomulu");
+  const DONEM = ["1950'ler", "1960'lar", "1970'ler", "1980'ler", "1990'lar", "2000'ler", "2010'lar", "Bugün"];
+  const D = { bolge: null, diger: false, ll: null, donem: "", foto: null };
+  let map = null, isaret = null;
+  const regions = await GH.loadRegions();
+
+  /* 1 — Mahalle listesi */
+  function listeCiz(q) {
+    q = (q || "").toLocaleLowerCase("tr").trim();
+    let html = "";
+    Object.entries(TUR).forEach(([k, t]) => {
+      const fs = regions.features.filter((f) => f.properties.tur === k && (!q || (f.properties.ad + " " + f.properties.ilce).toLocaleLowerCase("tr").includes(q)))
+        .sort((a, b) => a.properties.ad.localeCompare(b.properties.ad, "tr"));
+      if (!fs.length) return;
+      html += `<div class="grup"><i style="--c:${t.renk}"></i>${t.ad}</div><div class="cipler">` +
+        fs.map((f) => `<button type="button" class="cip${D.bolge === f.properties.id ? " secili" : ""}" style="--c:${t.renk}" data-id="${f.properties.id}">${esc(f.properties.ad)} <small>${esc(f.properties.ilce)}</small></button>`).join("") + `</div>`;
+    });
+    html += `<div class="cipler" style="margin-top:.7rem"><button type="button" class="cip diger${D.diger ? " secili" : ""}" data-id="__diger">✏️ Listede yok</button></div>`;
+    $("#liste").innerHTML = html;
+  }
+  listeCiz();
+  $("#ara").addEventListener("input", (e) => listeCiz(e.target.value));
+  $("#liste").addEventListener("click", (e) => {
+    const b = e.target.closest(".cip"); if (!b) return;
+    bolgeSec(b.dataset.id === "__diger" ? "__diger" : b.dataset.id, true);
+  });
+  function bolgeSec(id, uc) {
+    if (D.bolge && map) map.setFeatureState({ source: "bolgeler", id: D.bolge }, { secili: false });
+    D.diger = id === "__diger"; D.bolge = D.diger ? null : id;
+    $("#digerAd").hidden = !D.diger;
+    $("#konumNot").textContent = D.diger ? "gerekli" : "isteğe bağlı";
+    $("#konumIpucu").textContent = D.diger ? "Listede olmayan mahalleler için haritaya dokunup yerini işaretle." : "Haritaya dokunup iğneyi koy. Boş bırakırsan notun mahallenin içine iğnelenir.";
+    const f = D.bolge && regions.byId[D.bolge];
+    $("#secim").textContent = f ? "✓ " + f.properties.ad + " · " + f.properties.ilce : (D.diger ? "✓ Listede olmayan bir mahalle" : "");
+    listeCiz($("#ara").value);
+    if (D.diger) $("#digerAd").focus();
+    if (f && map) {
+      map.setFeatureState({ source: "bolgeler", id: D.bolge }, { secili: true });
+      if (uc) { const b = GH.bbox(f.geometry.coordinates[0]); map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 30, maxZoom: 15.5, duration: 900 }); }
+    }
+    hataYaz("");
+  }
+
+  /* 2 — Mini harita */
+  try {
+    const style = await GH.mapStyle();
+    map = new maplibregl.Map({ container: "mini", style, center: [29.0, 41.04], zoom: 9.6, dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true }, cooperativeGestures: false });
+    map.touchZoomRotate.disableRotation();
+    map.on("load", () => {
+      GH.addRegionLayers(map, regions, { taramaOpak: 0.6 });
+      if (D.bolge) bolgeSec(D.bolge, true);
+    });
+    map.on("click", (e) => {
+      konumKoy([e.lngLat.lng, e.lngLat.lat]);
+      const f = map.queryRenderedFeatures(e.point, { layers: ["bolge-zemin"] })[0];
+      if (f && f.properties.id !== D.bolge) bolgeSec(f.properties.id, false);
+    });
+  } catch (e) { $("#mini").innerHTML = "<p class='ipucu' style='padding:1rem'>Harita yüklenemedi; mahalle seçmen yeterli.</p>"; }
+  function konumKoy(ll) {
+    D.ll = ll;
+    if (!map) return;
+    if (!isaret) {
+      const el = document.createElement("div");
+      el.style.cssText = "width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#fff 0 14%,#d64535 40%,#7a1e14 100%);box-shadow:3px 6px 5px rgba(0,0,0,.35);cursor:grab";
+      isaret = new maplibregl.Marker({ element: el, draggable: true }).setLngLat(ll).addTo(map);
+      isaret.on("dragend", () => { const p = isaret.getLngLat(); D.ll = [p.lng, p.lat]; });
+    } else isaret.setLngLat(ll);
+    $("#btnTemizle").hidden = false;
+  }
+  $("#btnTemizle").onclick = () => { D.ll = null; if (isaret) { isaret.remove(); isaret = null; } $("#btnTemizle").hidden = true; };
+  $("#btnKonum").onclick = () => {
+    if (!navigator.geolocation) return hataYaz("Tarayıcın konum paylaşımını desteklemiyor; haritaya dokunarak işaretleyebilirsin.");
+    $("#btnKonum").textContent = "📍 Bulunuyor…";
+    navigator.geolocation.getCurrentPosition((p) => {
+      $("#btnKonum").textContent = "📍 Konumumu kullan";
+      const ll = [p.coords.longitude, p.coords.latitude]; konumKoy(ll);
+      if (map) map.flyTo({ center: ll, zoom: 15 });
+    }, () => { $("#btnKonum").textContent = "📍 Konumumu kullan"; hataYaz("Konuma ulaşılamadı; haritaya dokunarak işaretleyebilirsin."); }, { enableHighAccuracy: true, timeout: 10000 });
+  };
+
+  /* 3 — Hikâye, fotoğraf, dönem */
+  $("#hikaye").addEventListener("input", (e) => ($("#sayac").textContent = e.target.value.length));
+  $("#donemler").innerHTML = DONEM.map((d) => `<button type="button" class="cip" data-d="${d}">${d}</button>`).join("");
+  $("#donemler").addEventListener("click", (e) => {
+    const b = e.target.closest(".cip"); if (!b) return;
+    D.donem = D.donem === b.dataset.d ? "" : b.dataset.d;
+    $("#donemler").querySelectorAll(".cip").forEach((x) => x.classList.toggle("secili", x.dataset.d === D.donem));
+  });
+  $("#foto").addEventListener("change", async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      D.foto = await kucult(file, 1600, 0.85);
+      $("#onizleme img").src = D.foto; $("#onizleme").hidden = false; hataYaz("");
+    } catch (err) { hataYaz("Bu fotoğraf açılamadı; başka bir dosya dener misin?"); }
+    e.target.value = "";
+  });
+  $("#fotoSil").onclick = () => { D.foto = null; $("#onizleme").hidden = true; };
+  // Fotoğrafı telefonda küçültüp JPEG'e çevir (yükleme hızlı olsun)
+  function kucult(file, M, q) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, M / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", q));
+      };
+      img.onerror = rej; img.src = url;
+    });
+  }
+
+  /* Gönder */
+  function hataYaz(t) { $("#hata").textContent = t; }
+  $("#f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const hikaye = $("#hikaye").value.trim(), digerAd = $("#digerAd").value.trim();
+    if (!D.bolge && !D.diger) return hataYaz("Önce bir mahalle seç (1. adım).");
+    if (D.diger && !digerAd) return hataYaz("Mahallenin adını yazar mısın?");
+    if (D.diger && !D.ll) return hataYaz("Listede olmayan mahalle için haritada yerini işaretle (2. adım).");
+    if (!hikaye && !D.foto) return hataYaz("Bir hikâye yaz ya da fotoğraf ekle (3. adım).");
+    if (!$("#izin").checked) return hataYaz("Yayın iznini işaretlemen gerekiyor.");
+    const f = D.bolge && regions.byId[D.bolge];
+    const payload = {
+      bolge_id: D.bolge || "", bolge_ad: f ? f.properties.ad : digerAd,
+      lat: D.ll ? +D.ll[1].toFixed(6) : "", lng: D.ll ? +D.ll[0].toFixed(6) : "",
+      isim: $("#isim").value.trim(), donem: D.donem, hikaye, foto_data: D.foto || "", site: $("#site").value
+    };
+    const btn = $("#gonder"); btn.disabled = true; btn.textContent = D.foto ? "Fotoğraf yükleniyor…" : "İğneleniyor…"; hataYaz("");
+    try {
+      const r = await GH.submit(payload);
+      $("#bnot").textContent = f ? f.properties.ad : digerAd;
+      $("#bBaslik").textContent = r.onay ? "İğnelendi!" : "Teşekkürler!";
+      $("#bMetin").textContent = r.onay ? "Duvardaki haritaya bak 👀 Hikâyen şimdi panoda." : "Hikâyen kısa bir kontrolden sonra duvardaki haritada belirecek.";
+      $("#basari").hidden = false; scrollTo(0, 0);
+    } catch (err) {
+      hataYaz("Gönderilemedi, bağlantını kontrol edip tekrar dener misin? (" + err.message + ")");
+    } finally { btn.disabled = false; btn.textContent = "📌 Panoya iğnele"; }
+  });
+  $("#birDaha").onclick = () => {
+    $("#f").reset(); D.ll = null; D.donem = ""; D.foto = null;
+    if (isaret) { isaret.remove(); isaret = null; }
+    $("#onizleme").hidden = true; $("#sayac").textContent = "0"; $("#btnTemizle").hidden = true;
+    $("#donemler").querySelectorAll(".cip").forEach((x) => x.classList.remove("secili"));
+    bolgeSec(D.bolge, false); $("#basari").hidden = true;
+  };
+})();
+</script>
+</body>
+</html>
